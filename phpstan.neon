@@ -1,0 +1,14 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    # The same strictness as the applications that use this package.
+    level: 9
+    paths:
+        - src
+        - config
+        - tests
+    tmpDir: build/phpstan
+    # The package's own config file is where env() belongs.
+    configDirectories:
+        - %currentWorkingDirectory%/config

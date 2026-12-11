@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PremblyKyc\Tests\Feature;
+
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\ServiceProvider;
+use PremblyKyc\Exception\InvalidConfiguration;
+use PremblyKyc\Observer\NullRequestObserver;
+use PremblyKyc\Observer\RequestObserver;
+use PremblyKyc\PremblyClient;
+use PremblyKyc\PremblyServiceProvider;
+use PremblyKyc\Tests\Fixtures\PremblyResponses;
+
+/** The client comes from the application's own configuration only. */
+final class ServiceProviderTest extends FeatureTestCase
+{
+    public function test_the_package_config_is_merged_with_safe_defaults(): void
+    {
+        $this->assertSame('', config('prembly.api_key'), 'The package ships no key.');
+        $this->assertSame('https://api.prembly.com', config('prembly.base_url'));
+        $this->assertSame(30, config('prembly.timeout_seconds'));
+        $this->assertSame(2, config('prembly.max_attempts'));
+        $this->assertSame('nin_level_2', config('prembly.nin_channel'));
+        $this->assertNull(config('prembly.app_tag'));
+    }
+
+    public function test_the_application_boots_without_a_key_but_the_client_refuses_to_build(): void
+    {
+        $this->assertInstanceOf(NullRequestObserver::class, $this->app?->make(RequestObserver::class));
+
+        $this->expectException(InvalidConfiguration::class);
+        $this->app?->make(PremblyClient::class);
+    }
+
+    public function test_the_client_uses_the_applications_settings_and_observer(): void
+    {
+        config([
+            'prembly.api_key' => 'live_sk_fromtheappenv01',
+            'prembly.app_tag' => 'appluxmax',
+            'prembly.max_attempts' => '1',
+        ]);
+        $this->bindObserver($this->observer);
+        Http::fake(['*' => Http::response(PremblyResponses::bvnBasic())]);
+
+        $client = $this->app?->make(PremblyClient::class);
+        $this->assertInstanceOf(PremblyClient::class, $client);
+        $client->verifyBvn($this->bvn());
+
+        $this->assertTrue($client->isLive());
+        $this->assertTrue($client->usesOfficialHost());
+        Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-API-Key', 'live_sk_fromtheappenv01')
+            && $request['metadata'] === ['app' => 'appluxmax']);
+        $this->assertSame(['start#1', 'finish#1:success'], $this->observer->events);
+    }
+
+    public function test_the_config_file_can_be_published(): void
+    {
+        $paths = ServiceProvider::pathsToPublish(PremblyServiceProvider::class, 'prembly-config');
+
+        $this->assertCount(1, $paths);
+        $this->assertSame(config_path('prembly.php'), array_values($paths)[0]);
+    }
+
+    public function test_a_public_key_in_the_environment_is_refused(): void
+    {
+        config(['prembly.api_key' => 'live_pk_publishable']);
+
+        $this->expectException(InvalidConfiguration::class);
+        $this->app?->make(PremblyClient::class);
+    }
+}

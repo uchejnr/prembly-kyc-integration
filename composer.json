@@ -1,0 +1,52 @@
+{
+    "name": "uchejnr/prembly-kyc-integration",
+    "description": "Prembly identity verification for Laravel: BVN, NIN, passive liveness and face matching, with normalised results and per-attempt billing information. Provider integration only: no credentials, database or business rules.",
+    "type": "library",
+    "license": "proprietary",
+    "keywords": ["prembly", "kyc", "bvn", "nin", "liveness", "laravel"],
+    "require": {
+        "php": "^8.3",
+        "guzzlehttp/guzzle": "^8.6.4",
+        "illuminate/http": "^13.0",
+        "illuminate/support": "^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.24",
+        "orchestra/testbench": "^11.0",
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "PremblyKyc\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "PremblyKyc\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "PremblyKyc\\PremblyServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "lint": "pint --test",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "test": "phpunit",
+        "ci": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "preferred-install": "dist"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
