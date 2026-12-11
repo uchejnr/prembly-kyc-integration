@@ -31,7 +31,7 @@ final class ProviderStatusTest extends TestCase
         );
     }
 
-    public function test_statuses_that_need_staff(): void
+    public function test_statuses_that_need_attention(): void
     {
         $this->assertSame(
             [ProviderStatus::NoWallet, ProviderStatus::InsufficientFunds, ProviderStatus::Unauthorized, ProviderStatus::Forbidden],

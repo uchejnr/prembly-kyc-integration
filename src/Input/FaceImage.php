@@ -7,12 +7,7 @@ namespace PremblyKyc\Input;
 use PremblyKyc\Exception\InvalidInput;
 use SensitiveParameter;
 
-/**
- * A face image as JPEG or PNG bytes, the only formats Prembly accepts. The
- * format is read from the file's signature, never from a name or a claimed
- * type, and the size is capped before encoding. Checked before any request.
- * The bytes are hidden from stack traces and debug output.
- */
+/** JPEG or PNG only, the formats Prembly accepts, detected from the file signature. */
 final class FaceImage
 {
     private const string JPEG_SIGNATURE = "\xFF\xD8\xFF";
@@ -44,7 +39,6 @@ final class FaceImage
         return new self($bytes, $mime);
     }
 
-    /** The image as a data URI, the form Prembly's biometric channels accept. */
     public function dataUri(): string
     {
         return "data:{$this->mimeType};base64,".base64_encode($this->bytes);

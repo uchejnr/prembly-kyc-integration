@@ -2,7 +2,12 @@
     "name": "uchejnr/prembly-kyc-integration",
     "description": "Prembly identity verification for Laravel: BVN, NIN, passive liveness and face matching, with normalised results and per-attempt billing information. Provider integration only: no credentials, database or business rules.",
     "type": "library",
-    "license": "proprietary",
+    "license": "MIT",
+    "homepage": "https://github.com/uchejnr/prembly-kyc-integration",
+    "support": {
+        "issues": "https://github.com/uchejnr/prembly-kyc-integration/issues",
+        "source": "https://github.com/uchejnr/prembly-kyc-integration"
+    },
     "keywords": ["prembly", "kyc", "bvn", "nin", "liveness", "laravel"],
     "require": {
         "php": "^8.3",

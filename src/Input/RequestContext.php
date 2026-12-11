@@ -7,11 +7,8 @@ namespace PremblyKyc\Input;
 use PremblyKyc\Exception\InvalidInput;
 
 /**
- * The caller's identifiers for one logical verification, so every HTTP
- * attempt it makes can be tied back to it (retries included). `checkId` is
- * the caller's own reference (for example a ULID). Both it and `metadata`
- * are sent to Prembly as `metadata` and echoed back, so they must NEVER hold
- * personal data: no names, numbers, phone numbers or emails.
+ * Sent to Prembly as `metadata` and echoed back: never put personal data in
+ * it.
  */
 final readonly class RequestContext
 {
@@ -19,9 +16,7 @@ final readonly class RequestContext
 
     private const int MAX_LENGTH = 100;
 
-    /**
-     * @param  array<string, string|int|bool>  $metadata
-     */
+    /** @param  array<string, string|int|bool>  $metadata */
     public function __construct(
         public ?string $checkId = null,
         public array $metadata = [],
@@ -39,12 +34,7 @@ final readonly class RequestContext
         }
     }
 
-    /**
-     * What is sent as Prembly's `metadata`: the caller's entries, the check
-     * id and the application tag (the caller's entries never override them).
-     *
-     * @return array<string, string|int|bool>
-     */
+    /** @return array<string, string|int|bool> */
     public function toMetadata(?string $appTag): array
     {
         $metadata = $this->metadata;

@@ -36,7 +36,7 @@ final class ClientOptionsTest extends TestCase
             'max_retry_wait_seconds' => '0',
             'nin_channel' => 'nin_basic',
             'max_image_bytes' => '1048576',
-            'app_tag' => 'quickpadi',
+            'app_tag' => 'other-app',
         ]);
 
         $this->assertSame('https://api.prembly.com', $options->baseUrl, 'A trailing slash is removed.');
@@ -47,7 +47,7 @@ final class ClientOptionsTest extends TestCase
         $this->assertSame(0, $options->maxRetryWaitSeconds);
         $this->assertSame('nin_basic', $options->ninChannel);
         $this->assertSame(1048576, $options->maxImageBytes);
-        $this->assertSame('quickpadi', $options->appTag);
+        $this->assertSame('other-app', $options->appTag);
     }
 
     public function test_an_empty_or_missing_config_uses_the_defaults(): void
@@ -79,7 +79,7 @@ final class ClientOptionsTest extends TestCase
             'retry wait too long' => [['max_retry_wait_seconds' => 11]],
             'unknown NIN channel' => [['nin_channel' => 'nin']],
             'zero image limit' => [['max_image_bytes' => 0]],
-            'app tag with a space' => [['app_tag' => 'apploux max']],
+            'app tag with a space' => [['app_tag' => 'my app']],
             'non-numeric number' => [['timeout_seconds' => 'thirty']],
             'decimal number' => [['timeout_seconds' => '30.5']],
             'non-text URL' => [['base_url' => 123]],

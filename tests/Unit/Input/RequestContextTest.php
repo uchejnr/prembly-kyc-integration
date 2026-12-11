@@ -13,19 +13,19 @@ final class RequestContextTest extends TestCase
 {
     public function test_metadata_carries_the_check_id_and_app_tag(): void
     {
-        $context = new RequestContext('01JDX7Q8M5ZK3', ['flow' => 'tier_2', 'retry' => false, 'step' => 2]);
+        $context = new RequestContext('01JDX7Q8M5ZK3', ['flow' => 'onboarding', 'retry' => false, 'step' => 2]);
 
         $this->assertSame(
-            ['flow' => 'tier_2', 'retry' => false, 'step' => 2, 'check_id' => '01JDX7Q8M5ZK3', 'app' => 'appluxmax'],
-            $context->toMetadata('appluxmax'),
+            ['flow' => 'onboarding', 'retry' => false, 'step' => 2, 'check_id' => '01JDX7Q8M5ZK3', 'app' => 'example-app'],
+            $context->toMetadata('example-app'),
         );
     }
 
     public function test_the_callers_entries_never_override_the_check_id_or_app(): void
     {
-        $context = new RequestContext('check-1', ['check_id' => 'spoofed', 'app' => 'quickpadi']);
+        $context = new RequestContext('check-1', ['check_id' => 'spoofed', 'app' => 'other-app']);
 
-        $this->assertSame(['check_id' => 'check-1', 'app' => 'appluxmax'], $context->toMetadata('appluxmax'));
+        $this->assertSame(['check_id' => 'check-1', 'app' => 'example-app'], $context->toMetadata('example-app'));
     }
 
     public function test_an_empty_context_sends_no_metadata(): void

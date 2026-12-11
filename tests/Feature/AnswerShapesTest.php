@@ -9,21 +9,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PremblyKyc\Result\ProviderStatus;
 use PremblyKyc\Tests\Fixtures\PremblyResponses;
 
-/**
- * Answer shapes that Prembly's documentation mentions only in passing, or
- * that come from infrastructure in front of it. These tests pin how the
- * package handles each one today; anything still open with Prembly (Q-26) is
- * read conservatively and never guessed.
- */
+/** Answers Prembly documents only in passing, or that come from proxies in front of it. */
 final class AnswerShapesTest extends FeatureTestCase
 {
-    /**
-     * The guides list `verification.status` `PENDING` ("failed internally and
-     * will be retried") but not when it occurs on direct calls or how the
-     * result arrives. The package doesn't read `verification.status`: the
-     * envelope (`00`, HTTP 200, `status: true`, usable data) decides, and the
-     * reference is kept so the application can reconcile it.
-     */
+    // The guides mention PENDING without saying when it happens on direct calls.
     public function test_verification_status_is_not_interpreted(): void
     {
         $body = PremblyResponses::bvnBasic();
@@ -37,10 +26,6 @@ final class AnswerShapesTest extends FeatureTestCase
         Http::assertSentCount(1);
     }
 
-    /**
-     * The shape the sandbox answered on 2026-11-27 (Q-26): `is_sandbox: true`,
-     * `was_charged: false` and `amount` as the number 0, with no currency.
-     */
     public function test_the_sandbox_billing_shape_is_read_as_not_charged(): void
     {
         $body = PremblyResponses::liveness();
@@ -58,7 +43,6 @@ final class AnswerShapesTest extends FeatureTestCase
         $this->assertNull($billing->currency);
     }
 
-    /** A decimal JSON number is not parsed through floating point: the amount stays unknown, the charge flag is kept. */
     public function test_an_amount_sent_as_a_json_decimal_is_left_unknown(): void
     {
         $body = PremblyResponses::bvnBasic();
@@ -72,12 +56,8 @@ final class AnswerShapesTest extends FeatureTestCase
         $this->assertSame('NGN', $billing->currency);
     }
 
-    /**
-     * The Errors page says biometric endpoints report a low balance as `03`
-     * with HTTP 402, "not 04", and to handle both. Either way staff must act,
-     * and nothing is retried.
-     */
-    public function test_a_low_balance_on_a_face_channel_needs_staff_and_is_not_retried(): void
+    // The errors page: biometric channels report a low balance as 03 with HTTP 402, "not 04".
+    public function test_a_low_balance_on_a_face_channel_needs_attention_and_is_not_retried(): void
     {
         Http::fake(['*' => Http::response(PremblyResponses::code('03', null, 'Insufficient balance'), 402)]);
         $client = $this->client();
@@ -97,11 +77,6 @@ final class AnswerShapesTest extends FeatureTestCase
         return ['502 bad gateway' => [502], '504 gateway timeout' => [504]];
     }
 
-    /**
-     * An HTML error page from a proxy or load balancer: the outcome is
-     * unknown (Prembly may have processed the request), so it is not retried
-     * and the charge stays unknown.
-     */
     #[DataProvider('gatewayErrors')]
     public function test_a_gateway_error_page_is_an_unknown_outcome(int $http): void
     {
@@ -132,7 +107,6 @@ final class AnswerShapesTest extends FeatureTestCase
         Http::assertSentCount(1);
     }
 
-    /** `00` with names but `data` that isn't an object can't be used, though billing is still recorded. */
     public function test_a_success_without_usable_data_is_malformed_but_billing_is_kept(): void
     {
         $body = PremblyResponses::bvnBasic();

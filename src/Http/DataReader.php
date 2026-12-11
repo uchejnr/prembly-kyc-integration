@@ -7,9 +7,8 @@ namespace PremblyKyc\Http;
 use DateTimeImmutable;
 
 /**
- * Reads only the fields a result needs from a channel's `data`, in the
- * spellings Prembly's channels use (camelCase on BVN, lower case on NIN).
- * Values are checked strictly: anything unexpected is treated as absent.
+ * BVN channels use camelCase keys and NIN channels lower case; anything
+ * unexpected is treated as absent.
  *
  * @internal
  */
@@ -17,12 +16,10 @@ final class DataReader
 {
     private const int MAX_NAME_LENGTH = 100;
 
-    /** Date formats seen on identity records; each must round-trip exactly. */
+    // Each format must round-trip exactly, so 31-02-1990 isn't read as a March date.
     private const array DATE_FORMATS = ['Y-m-d', 'd-m-Y', 'd-M-Y', 'd/m/Y', 'Y/m/d'];
 
     /**
-     * The first usable name among the keys.
-     *
      * @param  array<array-key, mixed>  $data
      * @param  list<string>  $keys
      */
@@ -43,8 +40,6 @@ final class DataReader
     }
 
     /**
-     * The first readable date among the keys, as `Y-m-d`.
-     *
      * @param  array<array-key, mixed>  $data
      * @param  list<string>  $keys
      */
@@ -67,7 +62,7 @@ final class DataReader
         return null;
     }
 
-    /** A non-negative, finite number as plain decimal text ("99.99", "0.0404", "100"). */
+    // Plain decimal text to 12 places, the precision ConfidenceScale reads.
     public static function decimal(mixed $value): ?string
     {
         if (is_int($value)) {
@@ -76,9 +71,8 @@ final class DataReader
         if (! is_float($value) || ! is_finite($value) || $value < 0) {
             return null;
         }
-        $text = rtrim(rtrim(sprintf('%.6F', $value), '0'), '.');
 
-        return $text === '' ? '0' : $text;
+        return rtrim(rtrim(sprintf('%.12F', $value), '0'), '.');
     }
 
     /** @return array<array-key, mixed> */

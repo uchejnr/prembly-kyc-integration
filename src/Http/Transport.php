@@ -22,18 +22,9 @@ use PremblyKyc\Result\Operation;
 use PremblyKyc\Result\ProviderStatus;
 
 /**
- * The only code that talks to Prembly. Each attempt is announced to the
- * observer before it is sent and reported after, so every attempt (and its
- * billing) can be accounted for.
- *
- * Safety: redirects are never followed, so the key and identity data only
- * reach the configured host. Transport errors are dropped unread (their
- * messages can contain request details). Nothing is logged, and no response
- * body is kept beyond the parser that reads the fields it needs.
- *
- * Retries: only answers Prembly documents as not processed (see
- * ProviderStatus::isRetryable), up to `maxAttempts`, and only when the wait
- * fits `maxRetryWaitSeconds`. A timeout is never retried.
+ * Sends requests to Prembly and retries only what Prembly documents as not
+ * processed. Transport error messages are never read: they can contain the
+ * request.
  *
  * @internal
  */
@@ -52,11 +43,12 @@ final readonly class Transport
      * @template T
      *
      * @param  array<string, mixed>  $body
-     * @param  callable(array<array-key, mixed>): (T|null)  $parse  reads a successful answer's `data`; null means unusable
+     * @param  callable(array<array-key, mixed>): (T|null)  $parse
      * @return array{ProviderStatus, non-empty-list<Attempt>, T|null}
      */
-    public function call(Operation $operation, array $body, RequestContext $context, callable $parse): array
+    public function call(Operation $operation, array $body, ?RequestContext $context, callable $parse): array
     {
+        $context ??= new RequestContext;
         $metadata = $context->toMetadata($this->options->appTag);
         if ($metadata !== []) {
             $body['metadata'] = $metadata;
@@ -97,7 +89,7 @@ final readonly class Transport
         } catch (ConnectionException $exception) {
             $status = self::neverSent($exception) ? ProviderStatus::Unreachable : ProviderStatus::Timeout;
         } catch (RequestException|TransferException) {
-            // The transfer broke after the request left: it may have been processed.
+            // Broke after sending, so Prembly may have processed (and billed) it.
             $status = ProviderStatus::Timeout;
         }
 
@@ -149,12 +141,8 @@ final readonly class Transport
             ->post($operation->path(), $body);
     }
 
-    /**
-     * Only a failure to establish the connection proves nothing was sent:
-     * Guzzle 8 raises ConnectException (and its ConnectTimeoutException)
-     * solely for DNS, refused-connection, TLS-handshake and connect-timeout
-     * errors. Every other transport failure may have reached Prembly.
-     */
+    // Guzzle 8 raises ConnectException only when no connection was made (DNS,
+    // refused, TLS handshake, connect timeout), so nothing reached Prembly.
     private static function neverSent(ConnectionException $exception): bool
     {
         return $exception->getPrevious() instanceof ConnectException;

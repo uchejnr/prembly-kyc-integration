@@ -7,6 +7,7 @@ namespace PremblyKyc\Tests\Feature;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
+use PremblyKyc\ClientOptions;
 use PremblyKyc\Exception\InvalidConfiguration;
 use PremblyKyc\Observer\NullRequestObserver;
 use PremblyKyc\Observer\RequestObserver;
@@ -39,7 +40,7 @@ final class ServiceProviderTest extends FeatureTestCase
     {
         config([
             'prembly.api_key' => 'live_sk_fromtheappenv01',
-            'prembly.app_tag' => 'appluxmax',
+            'prembly.app_tag' => 'example-app',
             'prembly.max_attempts' => '1',
         ]);
         $this->bindObserver($this->observer);
@@ -52,7 +53,7 @@ final class ServiceProviderTest extends FeatureTestCase
         $this->assertTrue($client->isLive());
         $this->assertTrue($client->usesOfficialHost());
         Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-API-Key', 'live_sk_fromtheappenv01')
-            && $request['metadata'] === ['app' => 'appluxmax']);
+            && $request['metadata'] === ['app' => 'example-app']);
         $this->assertSame(['start#1', 'finish#1:success'], $this->observer->events);
     }
 
@@ -62,6 +63,20 @@ final class ServiceProviderTest extends FeatureTestCase
 
         $this->assertCount(1, $paths);
         $this->assertSame(config_path('prembly.php'), array_values($paths)[0]);
+    }
+
+    public function test_a_malformed_number_in_the_environment_is_refused_not_truncated(): void
+    {
+        putenv('PREMBLY_TIMEOUT_SECONDS=20s');
+        try {
+            $settings = require __DIR__.'/../../config/prembly.php';
+        } finally {
+            putenv('PREMBLY_TIMEOUT_SECONDS');
+        }
+
+        $this->assertSame('20s', $settings['timeout_seconds']);
+        $this->expectException(InvalidConfiguration::class);
+        ClientOptions::fromConfig($settings);
     }
 
     public function test_a_public_key_in_the_environment_is_refused(): void

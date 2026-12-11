@@ -6,12 +6,10 @@ namespace PremblyKyc;
 
 use PremblyKyc\Exception\InvalidConfiguration;
 
-/** Connection settings, validated once (config/prembly.php explains each). */
 final readonly class ClientOptions
 {
     public const string OFFICIAL_BASE_URL = 'https://api.prembly.com';
 
-    /** The NIN channels `verifyNin()` may use (Q: which returns names is unconfirmed). */
     public const array NIN_CHANNELS = ['nin_level_2', 'nin_basic'];
 
     private const int MAX_TIMEOUT_SECONDS = 120;
@@ -62,7 +60,7 @@ final readonly class ClientOptions
         }
     }
 
-    /** @param  array<array-key, mixed>  $config  the `prembly` config array */
+    /** @param  array<array-key, mixed>  $config */
     public static function fromConfig(array $config): self
     {
         $tag = $config['app_tag'] ?? null;
@@ -79,7 +77,6 @@ final readonly class ClientOptions
         );
     }
 
-    /** Whether requests go to Prembly's own host (applications may require it in production). */
     public function usesOfficialHost(): bool
     {
         return $this->baseUrl === self::OFFICIAL_BASE_URL;

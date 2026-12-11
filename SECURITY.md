@@ -4,7 +4,9 @@ This package handles identity numbers (BVN, NIN), face images and a Prembly secr
 
 ## Reporting a vulnerability
 
-Report it privately to the package owner. Don't open a public issue and don't include real identity data, images or keys in the report.
+Report it privately through GitHub's **Report a vulnerability** button on this repository's *Security* tab, or contact the maintainer privately through their GitHub profile. Don't open a public issue and don't include real identity data, images or keys in the report.
+
+Vulnerabilities in Prembly's own service belong with Prembly, not here.
 
 ## Rules for applications using this package
 

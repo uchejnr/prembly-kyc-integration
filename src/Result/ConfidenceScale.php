@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace PremblyKyc\Result;
 
-/**
- * How a reported confidence is expressed. Out-of-range values give null
- * rather than a guess, so a value on the wrong scale can never pass.
- */
+/** Out-of-range values give null, so a value on the wrong scale can never pass. */
 enum ConfidenceScale: string
 {
     /** 0 to 1 (0.9 = 90 %). */

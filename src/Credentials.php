@@ -7,12 +7,7 @@ namespace PremblyKyc;
 use PremblyKyc\Exception\InvalidConfiguration;
 use SensitiveParameter;
 
-/**
- * The secret key, held so that it can't leak by accident: it is hidden from
- * stack traces, var_dump/print_r and serialisation, and no message ever
- * includes it. Only secret keys are accepted (`live_sk_` or `test_sk_`);
- * public keys belong to client SDKs and Prembly's API refuses them.
- */
+/** Only secret keys are accepted: Prembly's API refuses public (`_pk_`) keys. */
 final class Credentials
 {
     private const string LIVE_PREFIX = 'live_sk_';
@@ -37,7 +32,6 @@ final class Credentials
         return new self($key);
     }
 
-    /** Whether the key is a live key, so requests reach real identity registries. */
     public function isLive(): bool
     {
         return str_starts_with($this->secretKey, self::LIVE_PREFIX);

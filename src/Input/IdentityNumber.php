@@ -7,12 +7,6 @@ namespace PremblyKyc\Input;
 use PremblyKyc\Exception\InvalidInput;
 use SensitiveParameter;
 
-/**
- * A BVN or NIN: exactly 11 ASCII digits, nothing else (no spaces, signs or
- * Unicode digits). Checked on construction, before any request, so a
- * malformed number never reaches Prembly or costs a credit. The value is
- * hidden from stack traces and debug output.
- */
 final class IdentityNumber
 {
     private function __construct(
@@ -39,13 +33,11 @@ final class IdentityNumber
         return new self($type, $value);
     }
 
-    /** Exactly 11 ASCII digits. */
     public static function isValid(#[SensitiveParameter] string $value): bool
     {
         return preg_match('/\A[0-9]{11}\z/', $value) === 1;
     }
 
-    /** The digits, for the request body only. */
     public function digits(): string
     {
         return $this->digits;

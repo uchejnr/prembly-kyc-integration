@@ -11,13 +11,6 @@ use Illuminate\Support\ServiceProvider;
 use PremblyKyc\Observer\NullRequestObserver;
 use PremblyKyc\Observer\RequestObserver;
 
-/**
- * Registers PremblyClient from the application's `prembly` configuration
- * (config/prembly.php, filled from the application's own .env). The client
- * is built when first needed, so an application that hasn't configured a
- * key still boots; resolving it without one throws InvalidConfiguration.
- * Applications bind their own RequestObserver to record attempts.
- */
 final class PremblyServiceProvider extends ServiceProvider
 {
     public function register(): void

@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace PremblyKyc\Result;
 
-/**
- * The Prembly channels this package calls, all `POST` under
- * `/api/v1/verification/api/` (https://docs.prembly.com/api-reference/identity-verification/ng).
- */
+/** @see https://docs.prembly.com/api-reference/identity-verification/ng */
 enum Operation: string
 {
     case BvnBasic = 'bvn_basic';
@@ -23,7 +20,6 @@ enum Operation: string
         return "/api/v1/verification/api/{$this->value}/";
     }
 
-    /** Biometric channels answer HTTP 422 when no usable face is found or liveness fails. */
     public function isBiometric(): bool
     {
         return match ($this) {

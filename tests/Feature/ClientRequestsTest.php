@@ -28,7 +28,7 @@ final class ClientRequestsTest extends FeatureTestCase
             && $request->hasHeader('X-API-Key', self::KEY)
             && $request->hasHeader('Accept', 'application/json')
             && $request->isJson()
-            && $request->data() === ['number' => self::BVN, 'metadata' => ['check_id' => '01JCHECKBVN', 'app' => 'appluxmax']]);
+            && $request->data() === ['number' => self::BVN, 'metadata' => ['check_id' => '01JCHECKBVN', 'app' => 'example-app']]);
         $this->assertSame(ProviderStatus::Success, $result->status);
         $this->assertTrue($result->succeeded());
         $this->assertSame('ADAEZE', $result->firstName);
@@ -53,7 +53,7 @@ final class ClientRequestsTest extends FeatureTestCase
         $result = $this->client()->verifyNin($this->nin());
 
         Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/api/v1/verification/api/nin_level_2/')
-            && $request->data() === ['number' => self::NIN, 'metadata' => ['app' => 'appluxmax']]);
+            && $request->data() === ['number' => self::NIN, 'metadata' => ['app' => 'example-app']]);
         $this->assertTrue($result->succeeded());
         $this->assertSame(['ADAEZE', 'NGOZI', 'OKAFOR', '1990-01-31'], [$result->firstName, $result->middleName, $result->lastName, $result->dateOfBirth]);
     }
@@ -119,7 +119,7 @@ final class ClientRequestsTest extends FeatureTestCase
 
     public function test_bvn_with_face_keeps_the_confidence_as_reported(): void
     {
-        Http::fake(['*' => Http::response(PremblyResponses::bvnWithFace(true, 0.0404))]);
+        Http::fake(['*' => Http::response(PremblyResponses::bvnWithFace(true, 0.040414428711))]);
         $client = $this->client();
 
         $result = $client->matchFaceToBvn($client->faceImage(self::JPEG), $this->bvn());
@@ -129,7 +129,7 @@ final class ClientRequestsTest extends FeatureTestCase
             && $request['image'] === 'data:image/jpeg;base64,'.base64_encode(self::JPEG));
         $this->assertTrue($result->succeeded());
         $this->assertTrue($result->matched);
-        $this->assertSame('0.0404', $result->reportedConfidence);
+        $this->assertSame('0.040414428711', $result->reportedConfidence, 'Every reported decimal is kept.');
         $this->assertSame('00', $result->faceResponseCode);
         $this->assertSame(404, $result->confidenceBasisPoints(ConfidenceScale::Fraction));
         $this->assertSame(4, $result->confidenceBasisPoints(ConfidenceScale::Percent));

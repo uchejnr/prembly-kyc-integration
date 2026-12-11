@@ -4,53 +4,43 @@ declare(strict_types=1);
 
 namespace PremblyKyc\Result;
 
-/**
- * What one Prembly answer means, normalised from its `response_code` and
- * HTTP status (https://docs.prembly.com/api-reference/errors). Prembly
- * reports most outcomes with HTTP 200, so the response code decides. The
- * package never decides whether a person passes: that is the application's
- * policy.
- */
+/** @see https://docs.prembly.com/api-reference/errors */
 enum ProviderStatus: string
 {
-    /** `00`: the check was performed; the result's data says what was found. */
+    /** `00` */
     case Success = 'success';
-    /** `01`: no record for this number. Don't retry the same number. */
+    /** `01` */
     case NotFound = 'not_found';
-    /** `02`: the identity source is down. Not processed; retry later. */
+    /** `02`: the identity source is down; not processed. */
     case SourceUnavailable = 'source_unavailable';
-    /** `03`: the organisation has no wallet (also a low balance on some channels). */
+    /** `03` (some channels also use it for a low balance) */
     case NoWallet = 'no_wallet';
-    /** `04` or HTTP 402: the wallet balance is too low. */
+    /** `04` or HTTP 402 */
     case InsufficientFunds = 'insufficient_funds';
-    /** `05` or HTTP 400: Prembly refused the request as invalid. */
+    /** `05` or HTTP 400 */
     case InvalidRequest = 'invalid_request';
-    /** `06`: combined checks only, some passed and some failed. */
+    /** `06`, combined checks only */
     case PartialMatch = 'partial_match';
-    /** `07`: the BVN is blocked or watchlisted. Don't retry the same number. */
+    /** `07`: blocked or watchlisted */
     case Blocked = 'blocked';
-    /** `08`: verified recently (only when duplicate prevention is on). */
+    /** `08`, only when duplicate prevention is on */
     case AlreadyVerified = 'already_verified';
-    /** HTTP 422 on a biometric channel: no usable face, or liveness failed. */
+    /** HTTP 422 on a face channel: no usable face, or liveness failed. */
     case FaceNotAccepted = 'face_not_accepted';
-    /** HTTP 401: missing or wrong key, or inactive organisation. */
     case Unauthorized = 'unauthorized';
-    /** HTTP 403: organisation not verified, or the server's IP isn't whitelisted. */
+    /** HTTP 403: account not verified, or the server's IP isn't whitelisted. */
     case Forbidden = 'forbidden';
-    /** HTTP 429: throttled. */
     case RateLimited = 'rate_limited';
-    /** HTTP 503: a service Prembly depends on is down. Not processed. */
+    /** HTTP 503; not processed. */
     case ServiceUnavailable = 'service_unavailable';
-    /** `99`, HTTP 500 or another unexpected status: the outcome is unknown. */
+    /** `99`, HTTP 500 or any other unexpected answer; the outcome is unknown. */
     case ProviderError = 'provider_error';
-    /** A 200 whose content can't be used. */
     case Malformed = 'malformed';
-    /** The request never left (DNS or connection refused): nothing was processed. */
+    /** No connection was made, so nothing was sent. */
     case Unreachable = 'unreachable';
-    /** Sent, but no answer arrived in time: it may have been processed and charged. */
+    /** Sent without a complete answer: it may have been processed and charged. */
     case Timeout = 'timeout';
 
-    /** A definite answer about the person or the number, which retrying won't change. */
     public function isDefinitive(): bool
     {
         return match ($this) {
@@ -59,11 +49,7 @@ enum ProviderStatus: string
         };
     }
 
-    /**
-     * Prembly documents the request as not processed, so a retry can't be a
-     * second charge. A timeout, `99` or 500 is never retried: Prembly may
-     * already have processed (and charged) it.
-     */
+    // Only answers Prembly documents as not processed, so a retry is never a second charge.
     public function isRetryable(): bool
     {
         return match ($this) {
@@ -72,7 +58,6 @@ enum ProviderStatus: string
         };
     }
 
-    /** Credentials, wallet or account set-up: staff must act. */
     public function needsAttention(): bool
     {
         return match ($this) {
@@ -81,7 +66,6 @@ enum ProviderStatus: string
         };
     }
 
-    /** Whether Prembly answered at all (any HTTP response). */
     public function wasAnswered(): bool
     {
         return $this !== self::Unreachable && $this !== self::Timeout;

@@ -9,10 +9,8 @@ use PremblyKyc\Result\Operation;
 use PremblyKyc\Result\ProviderStatus;
 
 /**
- * Turns one HTTP answer into a ProviderStatus, following Prembly's error
- * reference (https://docs.prembly.com/api-reference/errors): account and
- * throttling statuses first, then the `response_code`, then the HTTP status.
- * Only the envelope is read here; the channel's data is read by its parser.
+ * Account and throttling statuses win, then `response_code`, then the HTTP
+ * status: Prembly answers most outcomes with HTTP 200.
  *
  * @internal
  */
@@ -75,11 +73,7 @@ final class ResponseInterpreter
         return is_string($reference) && preg_match('/\A[A-Za-z0-9_.\-]{1,100}\z/', $reference) === 1 ? $reference : null;
     }
 
-    /**
-     * A 429's `errors.wait_seconds`, when given.
-     *
-     * @param  array<array-key, mixed>|null  $body
-     */
+    /** @param  array<array-key, mixed>|null  $body */
     public static function waitSeconds(?array $body): ?int
     {
         $errors = $body['errors'] ?? null;

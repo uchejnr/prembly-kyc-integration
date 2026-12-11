@@ -4,29 +4,29 @@ Prembly identity verification for Laravel: **BVN**, **NIN**, **passive liveness*
 
 It is **provider integration only**. The package holds no credentials, no database, no business rules, no thresholds and no admin screens. Each application that installs it keeps its own keys, KYC policies, records, retention, audit and billing monitoring.
 
-Requirements: PHP ^8.3, Laravel 13 (`illuminate/http`, `illuminate/support`), Guzzle ^8.
+Requirements: PHP ^8.3, Laravel 13 (`illuminate/http`, `illuminate/support`), Guzzle ^8.6.4.
 
-**Adopting it in an application:** read [docs/INTEGRATION.md](docs/INTEGRATION.md) (AppluxMax is the reference implementation). QuickPadi's plan: [docs/QUICKPADI.md](docs/QUICKPADI.md).
+**Adopting it in an application:** read [docs/INTEGRATION.md](docs/INTEGRATION.md).
+
+This is an independent, community package. It is not made, endorsed or supported by Prembly. You need your own Prembly account and keys; Prembly's terms and pricing apply to every call.
 
 ---
 
 ## Installation
 
-The package is private. Add its repository to the application's `composer.json`, then require it:
-
-```json
-"repositories": [
-    { "type": "vcs", "url": "git@github.com:uchejnr/prembly-kyc-integration.git" }
-]
-```
-
 ```bash
 composer require uchejnr/prembly-kyc-integration
 ```
 
-Each server needs read access to the private repository (for example a read-only deploy key, or a GitHub token in Composer's `auth.json`). Never commit that token.
+If the package isn't on Packagist yet, add the GitHub repository to your application's `composer.json` first:
 
-During local development you can use a path repository instead:
+```json
+"repositories": [
+    { "type": "vcs", "url": "https://github.com/uchejnr/prembly-kyc-integration" }
+]
+```
+
+To work on the package alongside an application, use a path repository instead:
 
 ```json
 "repositories": [
@@ -92,14 +92,14 @@ Provider problems **never throw**. Every method returns a result with a `status`
 | Result | Set on success |
 |---|---|
 | `IdentityResult` | `firstName`, `middleName`, `lastName`, `dateOfBirth` (`Y-m-d`, or null if unreadable). Nothing else from the record (photo, phone numbers, address) is read or kept. |
-| `LivenessResult` | `confidenceBasisPoints` (0–10000; 9000 = 90 %) from `confidence_in_percentage` (or `confidence` as a 0–1 fraction), and `reportedConfidence` as sent. |
-| `FaceMatchResult` | `matched` (Prembly's `face_data.status`, or null for `compareFaces`), `reportedConfidence` exactly as sent, and `faceResponseCode`. |
+| `LivenessResult` | `confidenceBasisPoints` (0–10000; 9000 = 90 %) from `confidence_in_percentage` (or `confidence` as a 0–1 fraction), and `reportedConfidence` as sent (decimal text, up to 12 decimal places). |
+| `FaceMatchResult` | `matched` (Prembly's `face_data.status`, or null for `compareFaces`), `reportedConfidence` as sent (decimal text, up to 12 decimal places), and `faceResponseCode`. |
 
 `$result->succeeded()` means Prembly performed the check (`00`) and the answer was usable. It says nothing about whether the person passes: **thresholds and decisions belong to the application.**
 
 #### Face-match confidence scale
 
-Prembly's documentation shows face-match confidences on different scales (a `bvn_w_face` sample shows `0.0404` labelled "Face Match"; a `nin_w_face` sample shows `99.98`). The package therefore keeps the number exactly as reported and converts it only on an explicit, confirmed scale:
+Prembly's documentation shows face-match confidences on different scales (a `bvn_w_face` sample shows `0.040414428711` labelled "Face Match"; a `nin_w_face` sample shows `99.98`). The package therefore keeps the number exactly as reported and converts it only on an explicit, confirmed scale:
 
 ```php
 use PremblyKyc\Result\ConfidenceScale;
@@ -118,15 +118,15 @@ From Prembly's [error reference](https://docs.prembly.com/api-reference/errors).
 | `Success` | `00` (HTTP 200, `status: true`, usable data) | | Check performed |
 | `NotFound` | `01` | | No record; don't retry the same number |
 | `SourceUnavailable` | `02` | yes | Source down; not processed |
-| `NoWallet` | `03` | | Needs staff |
-| `InsufficientFunds` | `04`, HTTP 402 | | Needs staff |
+| `NoWallet` | `03` | | Needs attention |
+| `InsufficientFunds` | `04`, HTTP 402 | | Needs attention |
 | `InvalidRequest` | `05`, HTTP 400 | | The request was refused |
 | `PartialMatch` | `06` | | Combined checks only |
 | `Blocked` | `07` | | BVN blocked or watchlisted |
 | `AlreadyVerified` | `08` | | Duplicate prevention is on |
 | `FaceNotAccepted` | HTTP 422 on a face channel | | No usable face, or liveness failed |
-| `Unauthorized` | HTTP 401 | | Wrong key or inactive organisation; needs staff |
-| `Forbidden` | HTTP 403 | | Organisation not verified, or IP not whitelisted; needs staff |
+| `Unauthorized` | HTTP 401 | | Wrong key or inactive organisation; needs attention |
+| `Forbidden` | HTTP 403 | | Organisation not verified, or IP not whitelisted; needs attention |
 | `RateLimited` | HTTP 429 | if the wait fits | Throttled |
 | `ServiceUnavailable` | HTTP 503 | yes | Not processed |
 | `ProviderError` | `99`, HTTP 500, other statuses | | Outcome unknown |
@@ -188,10 +188,14 @@ No test reaches Prembly: every HTTP call is faked and stray requests fail the te
 These are open with Prembly. The package doesn't guess:
 
 1. The face-match confidence scale for `bvn_w_face` / `nin_w_face`, and what `face_data.status` and `face_data.response_code` mean (see above).
-2. Two pages disagree on response codes `03`/`04` and their HTTP statuses. Both are handled: `03` alone is `NoWallet`, and any HTTP 402 (including `03` on a face channel) is `InsufficientFunds`; both need staff.
+2. Two pages disagree on response codes `03`/`04` and their HTTP statuses. Both are handled: `03` alone is `NoWallet`, and any HTTP 402 (including `03` on a face channel) is `InsufficientFunds`; both need attention.
 3. No validation-error body (HTTP 400) is documented.
 4. `verification.status` `PENDING` ("failed internally and will be retried") appears in the guides without saying when it occurs on direct calls or how the result arrives. The package doesn't read `verification.status`: a `00` with usable data is `Success` whatever it says, and `providerReference` is kept for reconciliation.
 5. `is_sandbox` (sent by the sandbox) is not read: use `isLive()` (the key prefix) to tell sandbox from live.
 6. Which channels bill a `01` not-found answer.
 
-Answered since 2026-11-27 (Q-26): `nin_basic` and `nin_level_2` both return names and date of birth; `metadata` is accepted and echoed on every channel the sandbox was called on.
+Since answered: `nin_basic` and `nin_level_2` both return names and the date of birth (their documented schemas); the sandbox accepts and echoes `metadata` on `bvn_basic`, `nin_level_2`, `liveliness_check` and `bvn_w_face`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

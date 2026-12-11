@@ -17,11 +17,7 @@ use PremblyKyc\PremblyClient;
 use PremblyKyc\PremblyServiceProvider;
 use PremblyKyc\Tests\Support\RecordingObserver;
 
-/**
- * Runs the package inside a Laravel application (Testbench). Every HTTP call
- * is faked (stray requests fail the test) and sleeping is faked, so no test
- * ever reaches Prembly or waits.
- */
+/** No test reaches Prembly or sleeps: HTTP and Sleep are faked. */
 abstract class FeatureTestCase extends TestCase
 {
     protected const string KEY = 'test_sk_featuresuite0001';
@@ -30,7 +26,6 @@ abstract class FeatureTestCase extends TestCase
 
     protected const string NIN = '12345678901';
 
-    /** A minimal JPEG signature followed by filler. */
     protected const string JPEG = "\xFF\xD8\xFF\xE0".'0000JFIF-test-image-bytes';
 
     protected RecordingObserver $observer;
@@ -52,18 +47,16 @@ abstract class FeatureTestCase extends TestCase
         return [PremblyServiceProvider::class];
     }
 
-    /** A client on the faked HTTP factory, with the recording observer. */
     protected function client(?ClientOptions $options = null): PremblyClient
     {
         return new PremblyClient(
             Credentials::fromSecretKey(self::KEY),
-            $options ?? new ClientOptions(appTag: 'appluxmax'),
+            $options ?? new ClientOptions(appTag: 'example-app'),
             $this->http(),
             $this->observer,
         );
     }
 
-    /** The application's HTTP factory, which Http::fake() fakes. */
     protected function http(): Factory
     {
         $factory = $this->app?->make(Factory::class);

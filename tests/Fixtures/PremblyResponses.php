@@ -4,13 +4,7 @@ declare(strict_types=1);
 
 namespace PremblyKyc\Tests\Fixtures;
 
-/**
- * Response bodies shaped on the samples in Prembly's API reference
- * (https://docs.prembly.com/api-reference/identity-verification/ng and
- * /api-reference/responses, /api-reference/errors), as read on 2026-11-27.
- * Field names and types follow the documentation; values are invented. The
- * sandbox answers fixed samples like these whatever is sent.
- */
+/** Shaped on the samples in Prembly's API reference; the values are invented. */
 final class PremblyResponses
 {
     public const string BASE64_PHOTO = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHR8eHR0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/';
@@ -23,11 +17,7 @@ final class PremblyResponses
         return ['was_charged' => $charged, 'amount' => $amount, 'currency' => 'NGN'];
     }
 
-    /**
-     * BVN Basic (`bvn_basic/`): no `verification` object in the documented sample.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function bvnBasic(): array
     {
         return [
@@ -45,11 +35,7 @@ final class PremblyResponses
         ];
     }
 
-    /**
-     * NIN Level 2 (`nin_level_2/`): lower-case keys, a registry photo.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function ninLevel2(): array
     {
         return [
@@ -69,11 +55,7 @@ final class PremblyResponses
         ];
     }
 
-    /**
-     * Face Liveliness (`liveliness_check/`).
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function liveness(float $fraction = 0.9999, float $percent = 99.99): array
     {
         return [
@@ -86,12 +68,11 @@ final class PremblyResponses
     }
 
     /**
-     * BVN With Face (`bvn_w_face/`): the documented sample's confidence is
-     * 0.0404 with the message "Fatch Match" (sic).
+     * The documented sample pairs this confidence with "Fatch Match" (sic).
      *
      * @return array<string, mixed>
      */
-    public static function bvnWithFace(bool $matched = true, float $confidence = 0.0404): array
+    public static function bvnWithFace(bool $matched = true, float $confidence = 0.040414428711): array
     {
         return [
             'status' => true,
@@ -120,11 +101,7 @@ final class PremblyResponses
         ];
     }
 
-    /**
-     * NIN With Face (`nin_w_face/`): the documented sample's confidence is 99.98.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function ninWithFace(): array
     {
         return [
@@ -140,11 +117,7 @@ final class PremblyResponses
         ];
     }
 
-    /**
-     * Image comparison (`image_comparison/`): no boolean verdict is documented.
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function imageComparison(): array
     {
         return [
@@ -156,11 +129,7 @@ final class PremblyResponses
         ];
     }
 
-    /**
-     * A non-success answer with a response code (most are HTTP 200).
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function code(string $code, ?bool $charged = false, string $message = 'Request failed'): array
     {
         $body = ['status' => false, 'response_code' => $code, 'message' => $message, 'detail' => $message];
@@ -171,11 +140,7 @@ final class PremblyResponses
         return $body;
     }
 
-    /**
-     * HTTP 429 (errors page).
-     *
-     * @return array<string, mixed>
-     */
+    /** @return array<string, mixed> */
     public static function throttled(int $waitSeconds): array
     {
         return [

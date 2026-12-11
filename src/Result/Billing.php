@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace PremblyKyc\Result;
 
 /**
- * Prembly's `billing_info` for one attempt, exactly as reported. `wasCharged`
- * is null when Prembly didn't say (no answer, or no readable billing
- * information): unknown is never assumed to be charged or free. The amount
- * is in minor units (kobo for NGN), parsed from Prembly's decimal string
- * without floating point.
+ * `wasCharged` is null when Prembly didn't say; unknown is never assumed to
+ * be charged or free. Amounts are in minor units (kobo for NGN).
  */
 final readonly class Billing
 {
