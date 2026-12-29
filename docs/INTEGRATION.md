@@ -49,7 +49,7 @@ Write one adapter class in your application's integration layer, implementing yo
   |---|---|
   | `verifyBvn` / `verifyNin` succeeded | How are the returned names and date of birth compared with the account? |
   | `NotFound` (`01`) | Refuse? Remember the refusal for a while, to avoid paying again for the same number? |
-  | `Blocked` (`07`, blocked or watchlisted) | Refuse, or send to manual review? |
+  | `Blocked` (`07` or a `watchListed` record: blocked or watchlisted) | Refuse, or send to manual review? |
   | `checkLiveness` succeeded | Which `confidenceBasisPoints` pass, go to review, or fail? Prembly's biometrics guide gives example bands (accept above 90 %, review 70–90 %, reject below); the choice is yours. |
   | `matchFaceToBvn` / `matchFaceToNin` succeeded | How to treat `matched` and `reportedConfidence` while the confidence scale is undocumented (see the README). Manual review is the safe default. |
   | `FaceNotAccepted` (HTTP 422) | Ask the person to retake the photo? |

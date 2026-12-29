@@ -10,6 +10,8 @@ final readonly class ClientOptions
 {
     public const string OFFICIAL_BASE_URL = 'https://api.prembly.com';
 
+    public const array BVN_CHANNELS = ['bvn_basic', 'bvn'];
+
     public const array NIN_CHANNELS = ['nin_level_2', 'nin_basic'];
 
     private const int MAX_TIMEOUT_SECONDS = 120;
@@ -29,6 +31,7 @@ final readonly class ClientOptions
         public string $ninChannel = 'nin_level_2',
         public int $maxImageBytes = 8 * 1024 * 1024,
         public ?string $appTag = null,
+        public string $bvnChannel = 'bvn_basic',
     ) {
         $url = rtrim(trim($baseUrl), '/');
         $parts = parse_url($url);
@@ -48,6 +51,9 @@ final readonly class ClientOptions
         }
         if ($maxRetryWaitSeconds < 0 || $maxRetryWaitSeconds > self::MAX_RETRY_WAIT_SECONDS) {
             throw new InvalidConfiguration('The Prembly retry wait must be between 0 and 10 seconds.');
+        }
+        if (! in_array($bvnChannel, self::BVN_CHANNELS, true)) {
+            throw new InvalidConfiguration('The Prembly BVN channel must be bvn_basic or bvn.');
         }
         if (! in_array($ninChannel, self::NIN_CHANNELS, true)) {
             throw new InvalidConfiguration('The Prembly NIN channel must be nin_level_2 or nin_basic.');
@@ -74,6 +80,7 @@ final readonly class ClientOptions
             ninChannel: self::string($config, 'nin_channel', 'nin_level_2'),
             maxImageBytes: self::int($config, 'max_image_bytes', 8 * 1024 * 1024),
             appTag: is_string($tag) && $tag !== '' ? $tag : null,
+            bvnChannel: self::string($config, 'bvn_channel', 'bvn_basic'),
         );
     }
 

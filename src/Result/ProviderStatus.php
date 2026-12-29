@@ -21,7 +21,7 @@ enum ProviderStatus: string
     case InvalidRequest = 'invalid_request';
     /** `06`, combined checks only */
     case PartialMatch = 'partial_match';
-    /** `07`: blocked or watchlisted */
+    /** `07`, or a BVN record marked `watchListed`: blocked or watchlisted */
     case Blocked = 'blocked';
     /** `08`, only when duplicate prevention is on */
     case AlreadyVerified = 'already_verified';

@@ -24,6 +24,7 @@ final class ServiceProviderTest extends FeatureTestCase
         $this->assertSame('https://api.prembly.com', config('prembly.base_url'));
         $this->assertSame(30, config('prembly.timeout_seconds'));
         $this->assertSame(2, config('prembly.max_attempts'));
+        $this->assertSame('bvn_basic', config('prembly.bvn_channel'));
         $this->assertSame('nin_level_2', config('prembly.nin_channel'));
         $this->assertNull(config('prembly.app_tag'));
     }

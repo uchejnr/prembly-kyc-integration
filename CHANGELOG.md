@@ -4,6 +4,15 @@ All notable changes to this package are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
+### Added
+
+- `PREMBLY_BVN_CHANNEL` (`bvn_channel`, `ClientOptions::$bvnChannel`): `verifyBvn` can use the standard `bvn` channel. The default stays `bvn_basic`.
+- An identity record marked `watchListed` gives `Blocked` instead of `Success`, without names. A value that isn't clearly negative counts as marked.
+
+## [0.1.0] - 2026-12-11
+
 ### Added
 
 - `PremblyClient` with `verifyBvn` (`bvn_basic`), `verifyNin` (`nin_level_2` or `nin_basic`), `checkLiveness` (`liveliness_check`), `matchFaceToBvn` (`bvn_w_face`), `matchFaceToNin` (`nin_w_face`) and `compareFaces` (`image_comparison`).

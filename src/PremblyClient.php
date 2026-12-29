@@ -20,6 +20,7 @@ use PremblyKyc\Result\FaceMatchResult;
 use PremblyKyc\Result\IdentityResult;
 use PremblyKyc\Result\LivenessResult;
 use PremblyKyc\Result\Operation;
+use PremblyKyc\Result\ProviderStatus;
 use SensitiveParameter;
 
 /**
@@ -57,8 +58,9 @@ final readonly class PremblyClient
     public function verifyBvn(IdentityNumber $bvn, ?RequestContext $context = null): IdentityResult
     {
         self::expect($bvn, IdentityType::Bvn);
+        $operation = $this->options->bvnChannel === Operation::Bvn->value ? Operation::Bvn : Operation::BvnBasic;
 
-        return $this->identity(Operation::BvnBasic, $bvn, $context);
+        return $this->identity($operation, $bvn, $context);
     }
 
     public function verifyNin(IdentityNumber $nin, ?RequestContext $context = null): IdentityResult
@@ -128,6 +130,10 @@ final readonly class PremblyClient
             ['number' => $number->digits()],
             $context,
             static function (array $data): ?array {
+                // Checked first: a flag must count even when the names are unusable.
+                if (DataReader::flagged($data['watchListed'] ?? null)) {
+                    return ['flagged' => true];
+                }
                 $first = DataReader::name($data, ['firstName', 'firstname', 'first_name']);
                 $last = DataReader::name($data, ['lastName', 'surname', 'lastname', 'last_name']);
                 if ($first === null || $last === null) {
@@ -142,6 +148,11 @@ final readonly class PremblyClient
                 ];
             },
         );
+
+        // A watchlisted record on an otherwise successful answer means the same as `07`.
+        if (isset($payload['flagged'])) {
+            return new IdentityResult(ProviderStatus::Blocked, $attempts);
+        }
 
         return new IdentityResult($status, $attempts, $payload['first'] ?? null, $payload['last'] ?? null, $payload['middle'] ?? null, $payload['birth'] ?? null);
     }

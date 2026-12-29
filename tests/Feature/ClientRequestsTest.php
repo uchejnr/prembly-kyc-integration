@@ -46,6 +46,35 @@ final class ClientRequestsTest extends FeatureTestCase
         $this->assertSame('01JCHECKBVN', $attempt->checkId);
     }
 
+    public function test_the_standard_bvn_channel_is_used_when_configured(): void
+    {
+        Http::fake(['*' => Http::response(PremblyResponses::bvn())]);
+
+        $result = $this->client(new ClientOptions(bvnChannel: 'bvn'))->verifyBvn($this->bvn());
+
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.prembly.com/api/v1/verification/api/bvn/'
+            && $request->data() === ['number' => self::BVN]);
+        $this->assertTrue($result->succeeded());
+        $this->assertSame(Operation::Bvn, $result->lastAttempt()->operation);
+        $this->assertSame(['ADAEZE', 'NGOZI', 'OKAFOR', '1990-01-31'], [$result->firstName, $result->middleName, $result->lastName, $result->dateOfBirth]);
+        $kept = print_r($result, true);
+        foreach ([PremblyResponses::BASE64_PHOTO, '33333333333', '8031234567', 'Example Street'] as $private) {
+            $this->assertStringNotContainsString($private, $kept);
+        }
+    }
+
+    public function test_a_watchlisted_bvn_record_is_blocked_and_keeps_its_billing(): void
+    {
+        Http::fake(['*' => Http::response(PremblyResponses::bvn('True'))]);
+
+        $result = $this->client(new ClientOptions(bvnChannel: 'bvn'))->verifyBvn($this->bvn());
+
+        $this->assertSame(ProviderStatus::Blocked, $result->status);
+        $this->assertNull($result->firstName);
+        $this->assertCount(1, $result->attempts);
+        $this->assertSame([ProviderStatus::Success, '00', true], [$result->lastAttempt()->status, $result->lastAttempt()->responseCode, $result->lastAttempt()->billing->wasCharged]);
+    }
+
     public function test_nin_uses_level_2_by_default_with_its_lower_case_fields(): void
     {
         Http::fake(['*' => Http::response(PremblyResponses::ninLevel2())]);

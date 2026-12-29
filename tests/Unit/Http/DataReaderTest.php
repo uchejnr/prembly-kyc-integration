@@ -37,6 +37,31 @@ final class DataReaderTest extends TestCase
         $this->assertNull(DataReader::name(['firstName' => $value], ['firstName']));
     }
 
+    /** @return array<string, array{mixed, bool}> */
+    public static function flags(): array
+    {
+        return [
+            'missing' => [null, false],
+            'documented text' => ['False', false],
+            'padded no' => [' NO ', false],
+            'empty' => ['', false],
+            'false' => [false, false],
+            'zero' => [0, false],
+            'True text' => ['True', true],
+            'yes' => ['YES', true],
+            'true' => [true, true],
+            'one' => [1, true],
+            'unknown text' => ['under review', true],
+            'unexpected type' => [['x'], true],
+        ];
+    }
+
+    #[DataProvider('flags')]
+    public function test_only_a_clearly_negative_value_is_not_a_flag(mixed $value, bool $expected): void
+    {
+        $this->assertSame($expected, DataReader::flagged($value));
+    }
+
     public function test_accented_names_are_kept(): void
     {
         $this->assertSame('Ọlá Àdìsá', DataReader::name(['n' => 'Ọlá Àdìsá'], ['n']));

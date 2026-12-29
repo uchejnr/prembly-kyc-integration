@@ -62,6 +62,20 @@ final class DataReader
         return null;
     }
 
+    /**
+     * `watchListed` is documented only as the text "False". A missing or empty
+     * value is not a flag; any value not clearly negative is, so an unknown
+     * spelling is never mistaken for a clean record.
+     */
+    public static function flagged(mixed $value): bool
+    {
+        return match (true) {
+            $value === null, $value === false, $value === 0 => false,
+            is_string($value) => ! in_array(strtolower(trim($value)), ['', 'false', 'no', 'n', '0'], true),
+            default => true,
+        };
+    }
+
     // Plain decimal text to 12 places, the precision ConfidenceScale reads.
     public static function decimal(mixed $value): ?string
     {

@@ -21,6 +21,7 @@ final class ClientOptionsTest extends TestCase
         $this->assertSame(5, $options->connectTimeoutSeconds);
         $this->assertSame(2, $options->maxAttempts);
         $this->assertSame(3, $options->maxRetryWaitSeconds);
+        $this->assertSame('bvn_basic', $options->bvnChannel);
         $this->assertSame('nin_level_2', $options->ninChannel);
         $this->assertSame(8 * 1024 * 1024, $options->maxImageBytes);
         $this->assertNull($options->appTag);
@@ -34,6 +35,7 @@ final class ClientOptionsTest extends TestCase
             'connect_timeout_seconds' => '3',
             'max_attempts' => 1,
             'max_retry_wait_seconds' => '0',
+            'bvn_channel' => 'bvn',
             'nin_channel' => 'nin_basic',
             'max_image_bytes' => '1048576',
             'app_tag' => 'other-app',
@@ -45,6 +47,7 @@ final class ClientOptionsTest extends TestCase
         $this->assertSame(3, $options->connectTimeoutSeconds);
         $this->assertSame(1, $options->maxAttempts);
         $this->assertSame(0, $options->maxRetryWaitSeconds);
+        $this->assertSame('bvn', $options->bvnChannel);
         $this->assertSame('nin_basic', $options->ninChannel);
         $this->assertSame(1048576, $options->maxImageBytes);
         $this->assertSame('other-app', $options->appTag);
@@ -77,6 +80,7 @@ final class ClientOptionsTest extends TestCase
             'too many attempts' => [['max_attempts' => 4]],
             'negative retry wait' => [['max_retry_wait_seconds' => '-1']],
             'retry wait too long' => [['max_retry_wait_seconds' => 11]],
+            'unknown BVN channel' => [['bvn_channel' => 'bvn_premium']],
             'unknown NIN channel' => [['nin_channel' => 'nin']],
             'zero image limit' => [['max_image_bytes' => 0]],
             'app tag with a space' => [['app_tag' => 'my app']],

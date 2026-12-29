@@ -52,6 +52,7 @@ php artisan vendor:publish --tag=prembly-config
 | `PREMBLY_CONNECT_TIMEOUT_SECONDS` | `5` | Connection timeout (1 to the timeout). |
 | `PREMBLY_MAX_ATTEMPTS` | `2` | HTTP attempts per verification, retries included (1–3; 1 disables retries). |
 | `PREMBLY_MAX_RETRY_WAIT_SECONDS` | `3` | Longest pause before a retry (0–10), including a 429's `wait_seconds`. |
+| `PREMBLY_BVN_CHANNEL` | `bvn_basic` | `bvn_basic` or `bvn` (standard) for `verifyBvn()`. A BVN that `bvn_basic` answers `01` for may be found by `bvn`. |
 | `PREMBLY_NIN_CHANNEL` | `nin_level_2` | `nin_level_2` or `nin_basic` for `verifyNin()`. |
 | `PREMBLY_MAX_IMAGE_BYTES` | `8388608` | Largest face image accepted (bytes, before encoding). |
 | `PREMBLY_APP_TAG` | *(none)* | Sent as `metadata.app`, so one Prembly organisation can tell its applications apart. Letters, digits, `.`, `_`, `-`. |
@@ -73,7 +74,7 @@ $bvn = IdentityNumber::bvn($digits);
 // Your own reference for this check (no personal data): echoed back by Prembly.
 $context = new RequestContext(checkId: $checkUlid);
 
-$identity = $prembly->verifyBvn($bvn, $context);          // bvn_basic
+$identity = $prembly->verifyBvn($bvn, $context);          // bvn_basic or bvn
 $identity = $prembly->verifyNin(IdentityNumber::nin($n)); // nin_level_2 or nin_basic
 
 $selfie   = $prembly->faceImage($jpegBytes);              // JPEG or PNG, size-capped
@@ -91,7 +92,7 @@ Provider problems **never throw**. Every method returns a result with a `status`
 
 | Result | Set on success |
 |---|---|
-| `IdentityResult` | `firstName`, `middleName`, `lastName`, `dateOfBirth` (`Y-m-d`, or null if unreadable). Nothing else from the record (photo, phone numbers, address) is read or kept. |
+| `IdentityResult` | `firstName`, `middleName`, `lastName`, `dateOfBirth` (`Y-m-d`, or null if unreadable). Nothing else from the record (photo, phone numbers, address) is read or kept, except `watchListed`, which turns the result into `Blocked`. |
 | `LivenessResult` | `confidenceBasisPoints` (0–10000; 9000 = 90 %) from `confidence_in_percentage` (or `confidence` as a 0–1 fraction), and `reportedConfidence` as sent (decimal text, up to 12 decimal places). |
 | `FaceMatchResult` | `matched` (Prembly's `face_data.status`, or null for `compareFaces`), `reportedConfidence` as sent (decimal text, up to 12 decimal places), and `faceResponseCode`. |
 
@@ -122,7 +123,7 @@ From Prembly's [error reference](https://docs.prembly.com/api-reference/errors).
 | `InsufficientFunds` | `04`, HTTP 402 | | Needs attention |
 | `InvalidRequest` | `05`, HTTP 400 | | The request was refused |
 | `PartialMatch` | `06` | | Combined checks only |
-| `Blocked` | `07` | | BVN blocked or watchlisted |
+| `Blocked` | `07`, or `00` with a `watchListed` record (the attempt keeps `Success` and `00`) | | BVN blocked or watchlisted |
 | `AlreadyVerified` | `08` | | Duplicate prevention is on |
 | `FaceNotAccepted` | HTTP 422 on a face channel | | No usable face, or liveness failed |
 | `Unauthorized` | HTTP 401 | | Wrong key or inactive organisation; needs attention |
@@ -193,6 +194,7 @@ These are open with Prembly. The package doesn't guess:
 4. `verification.status` `PENDING` ("failed internally and will be retried") appears in the guides without saying when it occurs on direct calls or how the result arrives. The package doesn't read `verification.status`: a `00` with usable data is `Success` whatever it says, and `providerReference` is kept for reconciliation.
 5. `is_sandbox` (sent by the sandbox) is not read: use `isLive()` (the key prefix) to tell sandbox from live.
 6. Which channels bill a `01` not-found answer.
+7. The values `watchListed` can take: only `"False"` is shown. A missing or empty value is not a mark; anything else not clearly negative is.
 
 Since answered: `nin_basic` and `nin_level_2` both return names and the date of birth (their documented schemas); the sandbox accepts and echoes `metadata` on `bvn_basic`, `nin_level_2`, `liveliness_check` and `bvn_w_face`.
 

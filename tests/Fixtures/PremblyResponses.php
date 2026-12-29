@@ -36,6 +36,30 @@ final class PremblyResponses
     }
 
     /** @return array<string, mixed> */
+    public static function bvn(mixed $watchListed = 'False'): array
+    {
+        return [
+            'status' => true,
+            'response_code' => '00',
+            'message' => 'Bank Verification Number (BVN) verification successful',
+            'data' => [
+                'bvn' => '22222222222',
+                'nin' => '33333333333',
+                'gender' => 'Female',
+                'firstName' => 'ADAEZE',
+                'middleName' => 'NGOZI',
+                'lastName' => 'OKAFOR',
+                'dateOfBirth' => '31-Jan-1990',
+                'watchListed' => $watchListed,
+                'base64Image' => self::BASE64_PHOTO,
+                'phoneNumber1' => 8031234567,
+                'residentialAddress' => '1 Example Street',
+            ],
+            'billing_info' => self::billing(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
     public static function ninLevel2(): array
     {
         return [

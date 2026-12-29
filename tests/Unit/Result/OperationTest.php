@@ -17,6 +17,7 @@ final class OperationTest extends TestCase
         }
 
         $this->assertSame([
+            'bvn' => '/api/v1/verification/api/bvn/',
             'bvn_basic' => '/api/v1/verification/api/bvn_basic/',
             'nin_level_2' => '/api/v1/verification/api/nin_level_2/',
             'nin_basic' => '/api/v1/verification/api/nin_basic/',

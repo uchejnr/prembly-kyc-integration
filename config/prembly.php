@@ -16,6 +16,10 @@ return [
     'max_attempts' => env('PREMBLY_MAX_ATTEMPTS', 2),
     'max_retry_wait_seconds' => env('PREMBLY_MAX_RETRY_WAIT_SECONDS', 3),
 
+    // bvn_basic, or bvn (the standard check: the full record, of which only the
+    // names, date of birth and watchlist flag are read)
+    'bvn_channel' => env('PREMBLY_BVN_CHANNEL', 'bvn_basic'),
+
     // nin_level_2 or nin_basic
     'nin_channel' => env('PREMBLY_NIN_CHANNEL', 'nin_level_2'),
 

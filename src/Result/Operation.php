@@ -7,6 +7,7 @@ namespace PremblyKyc\Result;
 /** @see https://docs.prembly.com/api-reference/identity-verification/ng */
 enum Operation: string
 {
+    case Bvn = 'bvn';
     case BvnBasic = 'bvn_basic';
     case NinLevel2 = 'nin_level_2';
     case NinBasic = 'nin_basic';
